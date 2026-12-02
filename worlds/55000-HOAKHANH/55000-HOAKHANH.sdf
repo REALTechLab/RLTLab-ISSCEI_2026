@@ -262,7 +262,7 @@
 
             <link name="ground">
                 <collision name="collision">
-                    <pose>-53.91 -167.87 -5.14 0 0 0</pose>
+                    <pose>-3653.09 -750.26 -14.74 0 0 0</pose>
                     <geometry>
                         <heightmap>
                             <uri>mesh/HOAKHANH/height_map.png</uri>
@@ -285,7 +285,7 @@
                             <uri>mesh/HOAKHANH/height_map.png</uri>
                             <size>11260.26 8968.85 384.2</size>
                             <!-- OGRE2 ignores model/link <pose> for heightmaps; <pos> is world frame -->
-                            <pos>-53.91 -167.87 -5.14</pos>
+                            <pos>-3653.09 -750.26 -14.74</pos>
                             <!-- sampling: mesh vertices per heightmap pixel (SDF 1.8+ default = 1).
                                  Tested with 16-bit heightmaps at sampling 1, 4, 8: no visual or
                                  physics difference observed — OGRE2 interpolates extra vertices but
@@ -307,7 +307,7 @@
             <static>true</static>
             <!-- XY shifts buildings from tile-center-origin (AEQD) to launch-point-origin (world).
                  Z is 0 because building mesh Z values are already in world space (baked by GeoJSONToDAE). -->
-            <pose>-53.91 -167.87 0 0 0 0</pose>
+            <pose>-3653.09 -750.26 0 0 0 0</pose>
             <link name="buildings">
                 <visual name="buildings_visual">
                     <geometry>
