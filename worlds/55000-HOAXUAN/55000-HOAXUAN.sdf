@@ -1,43 +1,5 @@
-<?xml version="1.0" ?>
 <sdf version="1.9">
     <world name="55000-HOAXUAN">
-
-        <!-- Plugin for simulating physics -->
-        <plugin
-                filename="gz-sim-physics-system"
-                name="gz::sim::systems::Physics">
-        </plugin>
-
-        <!-- Plugin for handling user commands -->
-        <plugin
-                filename="gz-sim-user-commands-system"
-                name="gz::sim::systems::UserCommands">
-        </plugin>
-
-        <!-- Plugin for broadcasting scene updates -->
-        <plugin
-                filename="gz-sim-scene-broadcaster-system"
-                name="gz::sim::systems::SceneBroadcaster">
-        </plugin>
-
-        <!-- Plugin for handling sensors like the LIDAR -->
-        <plugin
-                filename="gz-sim-sensors-system"
-                name="gz::sim::systems::Sensors">
-            <render_engine>ogre2</render_engine>
-        </plugin>
-
-        <!-- Plugin for IMU -->
-        <plugin filename="gz-sim-imu-system"
-                name="gz::sim::systems::Imu">
-        </plugin>
-
-        <!-- plugin for GPS  -->
-        <plugin
-                filename="gz-sim-navsat-system"
-                name="gz::sim::systems::NavSat">
-        </plugin>
-
         <light type="directional" name="sun">
             <cast_shadows>true</cast_shadows>
             <pose>0 -7000 7000 0 0 0</pose>
@@ -65,20 +27,14 @@
             </sky>
         </scene>
 
-        <!-- Polymath standard physics simulation engine config,
-        ODE does not behave correctly with heightmaps, we'll use bullet instead -->
-        <!--        <physics type='ode'>-->
-        <!--            <max_step_size>0.005</max_step_size>-->
-        <!--            <real_time_factor>1</real_time_factor>-->
-        <!--            <real_time_update_rate>200</real_time_update_rate>-->
-        <!--        </physics>-->
-        <physics name="1ms" type="ignored">
-            <dart>
-                <!-- Heightmaps behave better with the bullet collision detector -->
-                <collision_detector>bullet</collision_detector>
-            </dart>
-        </physics>
+    	<physics type="ode">
+	      <max_step_size>0.004</max_step_size>
+	      <real_time_factor>1.0</real_time_factor>
+	      <real_time_update_rate>250</real_time_update_rate>
+    	</physics>
         <gravity>0 0 -9.8066</gravity>
+        <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+        <atmosphere type='adiabatic'/>
 
         <gui fullscreen='0'>
             <!-- 3D scene — camera_pose: 80m above launch point, north (yaw=π/2), 30° nose down (pitch=π/6) -->
@@ -281,11 +237,19 @@
             </plugin>
         </gui>
 
+        <wind>
+            <linear_velocity>5 00 0</linear_velocity>
+        </wind>
         <spherical_coordinates>
             <surface_model>EARTH_WGS84</surface_model>
+            <world_frame_orientation>ENU</world_frame_orientation>
             <latitude_deg>15.988302331579016</latitude_deg>
             <longitude_deg>108.21573400225543</longitude_deg>
             <elevation>6.800000000001091</elevation>
+            <!-- Must be 0: terrain is built in plain ENU (+X east, +Y north).
+                 A non-zero heading rotates world XY before the GPS conversion,
+                 so any spawn offset from (0,0) would show at the wrong lat/lon. -->
+            <heading_deg>0</heading_deg>
         </spherical_coordinates>
 
         <!-- OGRE2 ignores both model and link <pose> for heightmap visuals;
@@ -298,10 +262,10 @@
 
             <link name="ground">
                 <collision name="collision">
-                    <pose>-424.41 -579.3 -15.45 0 0 0</pose>
+                    <pose>-53.91 -167.87 -5.14 0 0 0</pose>
                     <geometry>
                         <heightmap>
-                            <uri>mesh/height_map.png</uri>
+                            <uri>mesh/HOAXUAN/height_map.png</uri>
                             <size>6845.3 10328.71 64.8</size>
                             <!-- DART ignores <pos> for collision heightmaps; positioning
                                  is handled by <collision><pose> above instead -->
@@ -314,14 +278,14 @@
                         <heightmap>
                             <use_terrain_paging>false</use_terrain_paging>
                             <texture>
-                                <diffuse>mesh/aerial.png</diffuse>
-                                <normal>mesh/normal_map.png</normal>
+                                <diffuse>mesh/HOAXUAN/aerial.png</diffuse>
+                                <normal>mesh/HOAXUAN/normal_map.png</normal>
                                 <size>10328.71</size>
                             </texture>
-                            <uri>mesh/height_map.png</uri>
+                            <uri>mesh/HOAXUAN/height_map.png</uri>
                             <size>6845.3 10328.71 64.8</size>
                             <!-- OGRE2 ignores model/link <pose> for heightmaps; <pos> is world frame -->
-                            <pos>-424.41 -579.3 -15.45</pos>
+                            <pos>-53.91 -167.87 -5.14</pos>
                             <!-- sampling: mesh vertices per heightmap pixel (SDF 1.8+ default = 1).
                                  Tested with 16-bit heightmaps at sampling 1, 4, 8: no visual or
                                  physics difference observed — OGRE2 interpolates extra vertices but
@@ -343,12 +307,12 @@
             <static>true</static>
             <!-- XY shifts buildings from tile-center-origin (AEQD) to launch-point-origin (world).
                  Z is 0 because building mesh Z values are already in world space (baked by GeoJSONToDAE). -->
-            <pose>-424.41 -579.3 0 0 0 0</pose>
+            <pose>-53.91 -167.87 0 0 0 0</pose>
             <link name="buildings">
                 <visual name="buildings_visual">
                     <geometry>
                         <mesh>
-                            <uri>mesh/buildings.dae</uri>
+                            <uri>mesh/HOAXUAN/buildings.dae</uri>
                             <scale>1 1 1</scale>
                         </mesh>
                     </geometry>
@@ -363,7 +327,7 @@
                 <collision name="buildings_collision">
                     <geometry>
                         <mesh>
-                            <uri>mesh/buildings.dae</uri>
+                            <uri>mesh/HOAXUAN/buildings.dae</uri>
                             <scale>1 1 1</scale>
                         </mesh>
                     </geometry>
@@ -377,6 +341,8 @@
             <pose>0 0 3.0 0 0 0</pose>
             <static>true</static>
         </include>
+
+
 
         </model>
 
