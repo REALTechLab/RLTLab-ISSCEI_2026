@@ -1,43 +1,5 @@
-<?xml version="1.0" ?>
 <sdf version="1.9">
-    <world name="55000-ANHAI">
-
-        <!-- Plugin for simulating physics -->
-        <plugin
-                filename="gz-sim-physics-system"
-                name="gz::sim::systems::Physics">
-        </plugin>
-
-        <!-- Plugin for handling user commands -->
-        <plugin
-                filename="gz-sim-user-commands-system"
-                name="gz::sim::systems::UserCommands">
-        </plugin>
-
-        <!-- Plugin for broadcasting scene updates -->
-        <plugin
-                filename="gz-sim-scene-broadcaster-system"
-                name="gz::sim::systems::SceneBroadcaster">
-        </plugin>
-
-        <!-- Plugin for handling sensors like the LIDAR -->
-        <plugin
-                filename="gz-sim-sensors-system"
-                name="gz::sim::systems::Sensors">
-            <render_engine>ogre2</render_engine>
-        </plugin>
-
-        <!-- Plugin for IMU -->
-        <plugin filename="gz-sim-imu-system"
-                name="gz::sim::systems::Imu">
-        </plugin>
-
-        <!-- plugin for GPS  -->
-        <plugin
-                filename="gz-sim-navsat-system"
-                name="gz::sim::systems::NavSat">
-        </plugin>
-
+    <world name="55000-HOAXUAN">
         <light type="directional" name="sun">
             <cast_shadows>true</cast_shadows>
             <pose>0 -7000 7000 0 0 0</pose>
@@ -65,20 +27,14 @@
             </sky>
         </scene>
 
-        <!-- Polymath standard physics simulation engine config,
-        ODE does not behave correctly with heightmaps, we'll use bullet instead -->
-        <!--        <physics type='ode'>-->
-        <!--            <max_step_size>0.005</max_step_size>-->
-        <!--            <real_time_factor>1</real_time_factor>-->
-        <!--            <real_time_update_rate>200</real_time_update_rate>-->
-        <!--        </physics>-->
-        <physics name="1ms" type="ignored">
-            <dart>
-                <!-- Heightmaps behave better with the bullet collision detector -->
-                <collision_detector>bullet</collision_detector>
-            </dart>
-        </physics>
+    	<physics type="ode">
+	      <max_step_size>0.004</max_step_size>
+	      <real_time_factor>1.0</real_time_factor>
+	      <real_time_update_rate>250</real_time_update_rate>
+    	</physics>
         <gravity>0 0 -9.8066</gravity>
+        <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+        <atmosphere type='adiabatic'/>
 
         <gui fullscreen='0'>
             <!-- 3D scene — camera_pose: 80m above launch point, north (yaw=π/2), 30° nose down (pitch=π/6) -->
@@ -92,8 +48,8 @@
                 <scene>scene</scene>
                 <ambient_light>0.4 0.4 0.4</ambient_light>
                 <background_color>0.8 0.8 0.8</background_color>
-                <!-- 214.8m above terrain peak, facing north (yaw=π/2), 80° nose down (pitch=80°=1.3963rad) -->
-                <camera_pose>0 0 214.8 0 1.3963 1.5708</camera_pose>
+                <!-- 249.4m above terrain peak, facing north (yaw=π/2), 80° nose down (pitch=80°=1.3963rad) -->
+                <camera_pose>0 0 249.4 0 1.3963 1.5708</camera_pose>
                 <camera_clip>
                     <near>0.1</near>
                     <far>50000</far>
@@ -281,28 +237,36 @@
             </plugin>
         </gui>
 
+        <wind>
+            <linear_velocity>5 00 0</linear_velocity>
+        </wind>
         <spherical_coordinates>
             <surface_model>EARTH_WGS84</surface_model>
-            <latitude_deg>16.072283383638368</latitude_deg>
-            <longitude_deg>108.23899392964172</longitude_deg>
-            <elevation>11.400000000001455</elevation>
+            <world_frame_orientation>ENU</world_frame_orientation>
+            <latitude_deg>15.988302331579016</latitude_deg>
+            <longitude_deg>108.21573400225543</longitude_deg>
+            <elevation>6.800000000001091</elevation>
+            <!-- Must be 0: terrain is built in plain ENU (+X east, +Y north).
+                 A non-zero heading rotates world XY before the GPS conversion,
+                 so any spawn offset from (0,0) would show at the wrong lat/lon. -->
+            <heading_deg>0</heading_deg>
         </spherical_coordinates>
 
         <!-- OGRE2 ignores both model and link <pose> for heightmap visuals;
              visual position is controlled by <heightmap><pos> (world frame).
              DART ignores <heightmap><pos> for collision; collision position
              is controlled by <collision><pose> (standard SDF pose chain). -->
-        <model name="55000-ANHAI">
+        <model name="55000-HOAXUAN">
             <static>true</static>
             <pose>0 0 0 0 0 0</pose>
 
             <link name="ground">
                 <collision name="collision">
-                    <pose>165.95 43.59 -16.15 0 0 0</pose>
+                    <pose>-424.41 -579.3 -15.45 0 0 0</pose>
                     <geometry>
                         <heightmap>
-                            <uri>mesh/height_map.png</uri>
-                            <size>3265.74 5617.13 31.0</size>
+                            <uri>mesh/HOAXUAN/height_map.png</uri>
+                            <size>6845.3 10328.71 64.8</size>
                             <!-- DART ignores <pos> for collision heightmaps; positioning
                                  is handled by <collision><pose> above instead -->
                             <pos>0 0 0</pos>
@@ -314,14 +278,14 @@
                         <heightmap>
                             <use_terrain_paging>false</use_terrain_paging>
                             <texture>
-                                <diffuse>mesh/aerial.png</diffuse>
-                                <normal>mesh/normal_map.png</normal>
-                                <size>5617.13</size>
+                                <diffuse>mesh/HOAXUAN/aerial.png</diffuse>
+                                <normal>mesh/HOAXUAN/normal_map.png</normal>
+                                <size>10328.71</size>
                             </texture>
-                            <uri>mesh/height_map.png</uri>
-                            <size>3265.74 5617.13 31.0</size>
+                            <uri>mesh/HOAXUAN/height_map.png</uri>
+                            <size>6845.3 10328.71 64.8</size>
                             <!-- OGRE2 ignores model/link <pose> for heightmaps; <pos> is world frame -->
-                            <pos>165.95 43.59 -16.15</pos>
+                            <pos>-424.41 -579.3 -15.45</pos>
                             <!-- sampling: mesh vertices per heightmap pixel (SDF 1.8+ default = 1).
                                  Tested with 16-bit heightmaps at sampling 1, 4, 8: no visual or
                                  physics difference observed — OGRE2 interpolates extra vertices but
@@ -339,16 +303,16 @@
         <!-- ===================== -->
         <!-- Buildings model -->
         <!-- ===================== -->
-        <model name="55000-ANHAI_buildings">
+        <model name="55000-HOAXUAN_buildings">
             <static>true</static>
             <!-- XY shifts buildings from tile-center-origin (AEQD) to launch-point-origin (world).
                  Z is 0 because building mesh Z values are already in world space (baked by GeoJSONToDAE). -->
-            <pose>165.95 43.59 0 0 0 0</pose>
+            <pose>-424.41 -579.3 0 0 0 0</pose>
             <link name="buildings">
                 <visual name="buildings_visual">
                     <geometry>
                         <mesh>
-                            <uri>mesh/buildings.dae</uri>
+                            <uri>mesh/HOAXUAN/buildings.dae</uri>
                             <scale>1 1 1</scale>
                         </mesh>
                     </geometry>
@@ -363,7 +327,7 @@
                 <collision name="buildings_collision">
                     <geometry>
                         <mesh>
-                            <uri>mesh/buildings.dae</uri>
+                            <uri>mesh/HOAXUAN/buildings.dae</uri>
                             <scale>1 1 1</scale>
                         </mesh>
                     </geometry>
@@ -372,11 +336,13 @@
         </model>
 
         <include>
-            <name>55000-ANHAI_helipad</name>
+            <name>55000-HOAXUAN_helipad</name>
             <uri>https://fuel.gazebosim.org/1.0/saiaravind19/models/helipad</uri>
             <pose>0 0 3.0 0 0 0</pose>
             <static>true</static>
         </include>
+
+
 
         </model>
 
